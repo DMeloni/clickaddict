@@ -1,0 +1,16 @@
+{
+  "name": "clickaddict",
+  "version": "1.0.0",
+  "description": "Jeu RPG ASCII addictif",
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.js",
+    "check-imports": "node scripts/check-imports.js",
+    "verify": "node scripts/verify-imports.js",
+    "lint": "node scripts/lint.js",
+    "test": "npm run validate && npm run verify"
+  },
+  "devDependencies": {
+    "glob": "^10.3.10"
+  }
+}

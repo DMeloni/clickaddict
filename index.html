@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClickAddict - Jeu RPG ASCII</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <pre class="ascii-art">CLICKADDICT</pre>
+        </div>
+
+        <div class="top-bar">
+            <div class="health-display">
+                <span class="health-icon">❤️</span>
+                <span id="healthText">100</span>
+            </div>
+
+            <div class="timer-display">
+                <span class="timer-icon">🫁</span>
+                <span id="timerText">60</span>
+            </div>
+
+            <div class="gps-display" id="gpsDisplay" style="display: none;">
+                <span class="gps-icon">📍</span>
+                <span id="gpsCoords">X: 0, Y: 0</span>
+            </div>
+
+            <div class="villagers-display" id="villagersDisplay" style="cursor: pointer;">
+                <span class="villagers-icon">👥</span>
+                <span id="villagersCount">0</span>
+            </div>
+
+            <div class="coins-display">
+                <span class="coin-icon">🪙</span>
+                <span id="coins">0</span>
+            </div>
+
+            <div class="food-display">
+                <span class="food-icon">🍎</span>
+                <span id="food">0</span>
+            </div>
+
+            <button class="inventory-toggle-button" id="inventoryToggleBtn">
+                🎒 Inventaire
+            </button>
+            <button class="inventory-toggle-button" id="mapToggleBtn">
+                🗺️ Carte
+            </button>
+        </div>
+
+        <div class="game-layout">
+            <div class="left-panel">
+                <div class="world-map" id="worldMap">
+                    <div class="map-grid" id="mapGrid"></div>
+                </div>
+
+                <div class="combat-interface" id="combatInterface" style="display: none;">
+                    <div class="combat-header">
+                        <div class="combat-title">╔═══ COMBAT ═══╗</div>
+                    </div>
+                    
+                    <div class="combat-actions" id="combatActions">
+                        <button class="combat-button" id="combatAttackBtn">⚔️ Attaquer</button>
+                        <button class="combat-button" id="combatDefendBtn">🛡️ Défendre</button>
+                        <button class="combat-button" id="combatFleeBtn">🏃 Fuir</button>
+                    </div>
+
+                    <div class="combat-enemy">
+                        <div class="combat-enemy-name" id="combatEnemyName">Monstre</div>
+                        <div class="combat-enemy-hp">
+                            <div class="combat-hp-bar-container">
+                                <div class="combat-hp-bar enemy" id="combatEnemyHPBar"></div>
+                            </div>
+                            <span id="combatEnemyHPText">HP: 20 / 20</span>
+                        </div>
+                    </div>
+
+                    <div class="combat-log" id="combatLog">
+                        <div class="combat-log-title">Journal de combat:</div>
+                        <div class="combat-log-content" id="combatLogContent"></div>
+                    </div>
+
+                    <div class="combat-player">
+                        <div class="combat-player-name">🧙 Vous</div>
+                        <div class="combat-player-hp">
+                            <div class="combat-hp-bar-container">
+                                <div class="combat-hp-bar player" id="combatPlayerHPBar"></div>
+                            </div>
+                            <span id="combatPlayerHPText">HP: 100 / 100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="well-panel" id="wellPanel">
+                    <div class="shop-title">╔═══ PUITS ═══╗</div>
+                    <div style="color: #0a0; font-size: 12px; margin-bottom: 10px;">
+                        Pêchez des pièces ici !
+                    </div>
+                    <button class="click-button" id="clickBtn" style="display: block; margin-top: 10px;">
+                        <span class="button-text">PECHER</span>
+                        <span class="cooldown-bar" id="cooldownBar"></span>
+                    </button>
+                </div>
+
+                <div class="time-room-panel" id="timeRoomPanel">
+                    <div class="shop-title">╔═══ SALLE DU TEMPS ═══╗</div>
+                    <div style="color: #0a0; font-size: 12px; margin-bottom: 10px;">
+                        L'oxygène se régénère ici.<br>
+                        +2 secondes par seconde perdue.
+                    </div>
+                    <button class="click-button" id="breatheBtn" style="display: block; margin-top: 10px;">
+                        <span class="button-text">RESPIRER</span>
+                        <span class="cooldown-bar" id="breatheCooldownBar"></span>
+                    </button>
+                </div>
+
+                <div class="shop weapon-shop" id="weaponShop">
+                    <div class="shop-title">╔═══ ARMURERIE ═══╗</div>
+                    <div class="shop-item">
+                        <div class="shop-item-name">⚔️ Épée de Bronze</div>
+                        <div class="shop-item-desc">+15 dégâts en combat</div>
+                        <div class="shop-item-price" id="swordPrice">50 🪙</div>
+                        <button class="buy-button" id="buySword">Acheter</button>
+                    </div>
+                    <div class="shop-item">
+                        <div class="shop-item-name">🛡️ Bouclier</div>
+                        <div class="shop-item-desc">Réduit les dégâts des monstres</div>
+                        <div class="shop-item-price" id="shieldPrice">30 🪙</div>
+                        <button class="buy-button" id="buyShield">Acheter</button>
+                    </div>
+                    <div class="shop-item">
+                        <div class="shop-item-name">🫁 Bouteille d'oxygène</div>
+                        <div class="shop-item-desc">+60 secondes d'oxygène max</div>
+                        <div class="shop-item-price" id="bottlePrice">50 🪙</div>
+                        <button class="buy-button" id="buyBottle">Acheter</button>
+                    </div>
+                </div>
+
+                <div class="hospital-panel" id="hospitalPanel">
+                    <div class="shop-title">╔═══ HÔPITAL ═══╗</div>
+                    <div style="color: #0a0; font-size: 12px; margin-bottom: 10px;">
+                        Bienvenue à l'hôpital !<br>
+                        Guérissez-vous pour 10 pièces (+50 HP).
+                    </div>
+                    <button class="buy-button" id="healBtn" style="display: block; margin-top: 10px;">
+                        Guérir (10 🪙)
+                    </button>
+                </div>
+
+                <div class="mine-panel" id="minePanel">
+                    <div class="shop-title">╔═══ MINE ═══╗</div>
+                    <div style="color: #0a0; font-size: 12px; margin-bottom: 10px;">
+                        Ressources puisées: <span id="mineResources">0 / 100</span>
+                    </div>
+                    <div style="color: #0a0; font-size: 12px; margin-bottom: 10px;">
+                        Mineurs: <span id="mineWorkers">0</span>
+                    </div>
+                    <button class="click-button" id="mineBtn" style="display: block; margin-top: 10px;">
+                        <span class="button-text">PIOCHER</span>
+                        <span class="cooldown-bar" id="mineCooldownBar"></span>
+                    </button>
+                    <button class="buy-button" id="hireMinerBtn" style="display: block; margin-top: 10px;">
+                        Embaucher
+                    </button>
+                    <div id="mineWorkersList" style="margin-top: 15px; border-top: 1px solid #0a0; padding-top: 10px;">
+                        <!-- Liste des mineurs sera générée ici -->
+                    </div>
+                </div>
+
+                <div class="gulag-panel" id="gulagPanel">
+                    <div class="shop-title">╔═══ GOULAG ═══╗</div>
+                    <div style="color: #0a0; font-size: 12px; margin-bottom: 10px;">
+                        Recruter un villageois : <span id="recruitCost">10</span> 🍎
+                    </div>
+                    <button class="click-button" id="recruitBtn" style="display: block; margin-top: 10px;">
+                        <span class="button-text">RECRUTER</span>
+                    </button>
+                </div>
+
+                <div class="shop-panel" id="shopPanel">
+                    <div class="shop-title">╔═══ BOUTIQUE ═══╗</div>
+                    <div class="shop-item">
+                        <div class="shop-item-name">🌿 Serpe</div>
+                        <div class="shop-item-desc">Nécessaire pour cueillir</div>
+                        <div class="shop-item-price" id="serpePrice">30 🪙</div>
+                        <button class="buy-button" id="buySerpe">Acheter</button>
+                    </div>
+                    <div class="shop-item">
+                        <div class="shop-item-name">⛏️ Pioche</div>
+                        <div class="shop-item-desc">Nécessaire pour miner</div>
+                        <div class="shop-item-price" id="pickaxePrice">30 🪙</div>
+                        <button class="buy-button" id="buyPickaxe">Acheter</button>
+                    </div>
+                    <div class="shop-item">
+                        <div class="shop-item-name">🔦 Lampe torche</div>
+                        <div class="shop-item-desc">+2 cases de vision</div>
+                        <div class="shop-item-price" id="torchPrice">40 🪙</div>
+                        <button class="buy-button" id="buyTorch">Acheter</button>
+                    </div>
+                    <div class="shop-item">
+                        <div class="shop-item-name">📍 GPS</div>
+                        <div class="shop-item-desc">Affiche les coordonnées</div>
+                        <div class="shop-item-price" id="gpsPrice">35 🪙</div>
+                        <button class="buy-button" id="buyGps">Acheter</button>
+                    </div>
+                </div>
+
+                <div class="forge-panel" id="forgePanel">
+                    <div class="shop-title">╔═══ FORGE ═══╗</div>
+                    <div style="color: #0a0; font-size: 12px; margin-bottom: 10px;">
+                        Forgeron: <span id="forgeWorkerName">Aucun</span>
+                    </div>
+                    <button class="click-button" id="hireForgeWorkerBtn" style="display: block; margin-top: 10px;">
+                        <span class="button-text">EMBAUCHER</span>
+                    </button>
+                    <div id="forgeUpgradeSection" style="display: none; margin-top: 15px;">
+                        <div class="shop-title" style="font-size: 14px; margin-top: 15px;">Améliorer les armes</div>
+                        <div id="forgeWeaponsList"></div>
+                    </div>
+                </div>
+
+                <div class="tree-panel" id="treePanel">
+                    <div class="shop-title">╔═══ ARBRE FRUITIER ═══╗</div>
+                    <div style="color: #0a0; font-size: 12px; margin-bottom: 10px;">
+                        Nourritures restantes: <span id="treeFood">100 / 100</span>
+                    </div>
+                    <div style="color: #0a0; font-size: 12px; margin-bottom: 10px;">
+                        Travailleurs: <span id="treeWorkers">0</span>
+                    </div>
+                    <button class="click-button" id="treeBtn" style="display: block; margin-top: 10px;">
+                        <span class="button-text">CUEILLIR</span>
+                        <span class="cooldown-bar" id="treeCooldownBar"></span>
+                    </button>
+                    <button class="buy-button" id="hireTreeWorkerBtn" style="display: block; margin-top: 10px;">
+                        Embaucher
+                    </button>
+                    <div id="treeWorkersList" style="margin-top: 15px; border-top: 1px solid #0a0; padding-top: 10px;">
+                        <!-- Liste des travailleurs sera générée ici -->
+                    </div>
+                </div>
+
+                <div class="stats" id="statsSection">
+                    <div class="stat-line">╔═══ STATISTIQUES ═══╗</div>
+                    <div class="stat-line">Clics totaux: <span id="totalClicks">0</span></div>
+                    <div class="stat-line">Pièces générées: <span id="totalCoins">0</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panneau de gestion des habitants plein écran -->
+        <div class="fullscreen-panel villagers-fullscreen" id="villagersFullscreen" style="display: none;">
+            <div class="fullscreen-panel-header villagers-fullscreen-header">
+                <div class="fullscreen-panel-title villagers-fullscreen-title">╔═══ HABITANTS ═══╗</div>
+            </div>
+            <div class="fullscreen-panel-body villagers-fullscreen-body">
+                <div class="villagers-list-container">
+                    <div class="villagers-list" id="villagersList">
+                        <!-- Liste des habitants générée dynamiquement -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page d'inventaire plein écran -->
+        <div class="fullscreen-panel inventory-fullscreen" id="inventoryFullscreen" style="display: none;">
+            <div class="fullscreen-panel-header inventory-fullscreen-header">
+                <div class="fullscreen-panel-title inventory-fullscreen-title">╔═══ INVENTAIRE ═══╗</div>
+            </div>
+            <div class="fullscreen-panel-body inventory-fullscreen-body">
+                <div class="inventory-stats-panel">
+                    <div class="inventory-stats-title">╔═══ STATISTIQUES ═══╗</div>
+                    <div class="inventory-stat-item">
+                        <span class="stat-label">⚔️ Attaque:</span>
+                        <span class="stat-value" id="statAttack">5</span>
+                    </div>
+                    <div class="inventory-stat-item">
+                        <span class="stat-label">🛡️ Défense:</span>
+                        <span class="stat-value" id="statDefense">0%</span>
+                    </div>
+                    <div class="inventory-stat-item">
+                        <span class="stat-label">❤️ Vie:</span>
+                        <span class="stat-value" id="statHealth">100 / 100</span>
+                    </div>
+                    <div class="inventory-stat-item">
+                        <span class="stat-label">🪙 Pièces:</span>
+                        <span class="stat-value" id="statCoins">0</span>
+                    </div>
+                </div>
+
+                <div class="inventory-items-panel">
+                    <div class="inventory-items-section">
+                        <div class="inventory-items-title">⚔️ ARMES</div>
+                        <div id="weaponsList" class="inventory-items-list"></div>
+                    </div>
+
+                    <div class="inventory-items-section">
+                        <div class="inventory-items-title">🛡️ BOUCLIERS</div>
+                        <div id="shieldsList" class="inventory-items-list"></div>
+                    </div>
+
+                    <div class="inventory-items-section">
+                        <div class="inventory-items-title">🔧 OUTILS</div>
+                        <div id="toolsList" class="inventory-items-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <!-- Écran de fin de partie -->
+    <div class="game-over-screen" id="gameOverScreen" style="display: none;">
+        <div class="game-over-content">
+            <div class="game-over-title">╔═══ FIN DE PARTIE ═══╗</div>
+            <div class="game-over-score">
+                <div class="score-label">Score Final:</div>
+                <div class="score-value" id="finalScore">0</div>
+                <div class="score-label">🪙 pièces</div>
+            </div>
+            <div class="initials-form">
+                <label for="initialsInput">Entrez vos 3 initiales:</label>
+                <input type="text" id="initialsInput" maxlength="3" placeholder="ABC" autocomplete="off" style="text-transform: uppercase;">
+                <button class="submit-score-button" id="submitScoreBtn">Enregistrer le score</button>
+            </div>
+            <div class="high-scores" id="highScoresContainer"></div>
+            <button class="restart-button" id="restartBtn">Nouvelle partie</button>
+        </div>
+    </div>
+
+    <script type="module" src="js/game.js"></script>
+</body>
+</html>
